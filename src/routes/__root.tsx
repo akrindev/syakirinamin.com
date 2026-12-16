@@ -87,6 +87,8 @@ function NotFound() {
 }
 
 function RootError({ error, reset }: ErrorComponentProps) {
+  const router = useRouter();
+
   return (
     <div className="py-24 px-4 max-w-2xl mx-auto text-center">
       <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">Error</p>
@@ -99,7 +101,10 @@ function RootError({ error, reset }: ErrorComponentProps) {
       <div className="flex items-center justify-center gap-3">
         <button
           type="button"
-          onClick={reset}
+          onClick={() => {
+            reset();
+            void router.invalidate();
+          }}
           className="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-all hover:scale-105 active:scale-95 shadow-sm"
         >
           Try Again

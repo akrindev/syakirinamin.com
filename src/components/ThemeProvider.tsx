@@ -32,7 +32,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("dark");
 
   useEffect(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
+    let stored: Theme | null = null;
+    try {
+      stored = localStorage.getItem("theme") as Theme | null;
+    } catch {
+      stored = null;
+    }
     const initial: Theme =
       stored === "light" || stored === "dark" || stored === "system" ? stored : "dark";
     setThemeState(initial);

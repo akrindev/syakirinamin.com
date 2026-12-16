@@ -55,44 +55,84 @@ function getPlainText(items?: NotionRichText[]): string {
   return items?.map((item) => item.plain_text).join("") ?? "";
 }
 
+function renderChildren(block: NotionBlock, className = "pl-4 mt-2"): React.ReactNode {
+  if (!block.children || block.children.length === 0) return null;
+  return <div className={className}>{renderBlocks(block.children)}</div>;
+}
+
+function renderHeading(
+  block: NotionBlock,
+  Tag: "h1" | "h2" | "h3",
+  className: string,
+): React.ReactNode {
+  const data = block[block.type] ?? {};
+  const children = renderChildren(block);
+
+  if (data.is_toggleable) {
+    return (
+      <details key={block.id} className="my-4">
+        <summary className="cursor-pointer list-item">
+          <Tag className={`${className} inline`}>
+            <RichText items={data.rich_text} />
+          </Tag>
+        </summary>
+        {children}
+      </details>
+    );
+  }
+
+  const heading = (
+    <Tag key={children ? undefined : block.id} className={className}>
+      <RichText items={data.rich_text} />
+    </Tag>
+  );
+
+  if (!children) return heading;
+
+  return (
+    <Fragment key={block.id}>
+      {heading}
+      {children}
+    </Fragment>
+  );
+}
+
 function renderBlock(block: NotionBlock): React.ReactNode {
   const data = block[block.type] ?? {};
 
   switch (block.type) {
     case "paragraph": {
-      if (!data.rich_text || data.rich_text.length === 0) {
-        return <div key={block.id} className="h-3" />;
-      }
+      const children = renderChildren(block);
+      const paragraph =
+        !data.rich_text || data.rich_text.length === 0 ? (
+          <div key={children ? undefined : block.id} className="h-3" />
+        ) : (
+          <p
+            key={children ? undefined : block.id}
+            className="notion-text text-zinc-700 dark:text-zinc-300 leading-relaxed mb-4"
+          >
+            <RichText items={data.rich_text} />
+          </p>
+        );
+
+      if (!children) return paragraph;
+
       return (
-        <p
-          key={block.id}
-          className="notion-text text-zinc-700 dark:text-zinc-300 leading-relaxed mb-4"
-        >
-          <RichText items={data.rich_text} />
-        </p>
+        <Fragment key={block.id}>
+          {paragraph}
+          {children}
+        </Fragment>
       );
     }
 
     case "heading_1":
-      return (
-        <h1 key={block.id} className="notion-h1 text-3xl">
-          <RichText items={data.rich_text} />
-        </h1>
-      );
+      return renderHeading(block, "h1", "notion-h1 text-3xl");
 
     case "heading_2":
-      return (
-        <h2 key={block.id} className="notion-h2 text-2xl">
-          <RichText items={data.rich_text} />
-        </h2>
-      );
+      return renderHeading(block, "h2", "notion-h2 text-2xl");
 
     case "heading_3":
-      return (
-        <h3 key={block.id} className="notion-h3 text-xl">
-          <RichText items={data.rich_text} />
-        </h3>
-      );
+      return renderHeading(block, "h3", "notion-h3 text-xl");
 
     case "quote":
       return (
@@ -156,19 +196,19 @@ function renderBlock(block: NotionBlock): React.ReactNode {
 
     case "to_do":
       return (
-        <div
-          key={block.id}
-          className="flex items-start gap-2.5 my-2 text-zinc-700 dark:text-zinc-300"
-        >
-          <input
-            type="checkbox"
-            checked={Boolean(data.checked)}
-            readOnly
-            className="mt-1 accent-primary"
-          />
-          <span className={data.checked ? "line-through text-zinc-400" : ""}>
-            <RichText items={data.rich_text} />
-          </span>
+        <div key={block.id} className="my-2">
+          <div className="flex items-start gap-2.5 text-zinc-700 dark:text-zinc-300">
+            <input
+              type="checkbox"
+              checked={Boolean(data.checked)}
+              readOnly
+              className="mt-1 accent-primary"
+            />
+            <span className={data.checked ? "line-through text-zinc-400" : ""}>
+              <RichText items={data.rich_text} />
+            </span>
+          </div>
+          {renderChildren(block, "pl-6 mt-1")}
         </div>
       );
 
@@ -240,6 +280,23 @@ function renderBlock(block: NotionBlock): React.ReactNode {
         </div>
       );
     }
+
+    case "column_list":
+      return (
+        <div
+          key={block.id}
+          className="my-6 grid grid-cols-1 md:grid-flow-col md:auto-cols-fr gap-6"
+        >
+          {block.children ? renderBlocks(block.children) : null}
+        </div>
+      );
+
+    case "column":
+      return (
+        <div key={block.id} className="min-w-0">
+          {block.children ? renderBlocks(block.children) : null}
+        </div>
+      );
 
     default:
       return null;

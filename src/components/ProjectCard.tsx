@@ -119,8 +119,17 @@ export default function ProjectCard({
   }, [primaryImage]);
 
   useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+    const img = imgRef.current;
+    if (!img?.complete) return;
+
+    if (img.naturalWidth > 0) {
       setLoaded(true);
+    } else if (imageSrc !== FALLBACK_IMAGE) {
+      setImageSrc(FALLBACK_IMAGE);
+      setErrored(true);
+    } else {
+      setLoaded(true);
+      setErrored(true);
     }
   }, [imageSrc]);
 
