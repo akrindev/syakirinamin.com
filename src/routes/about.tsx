@@ -254,7 +254,7 @@ function About() {
               <span className="text-sm text-primary font-medium">Bachelor of Computer Science</span>
             </div>
             <span className="text-xs text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
-              2022 – Expected 2026
+              2022 – 2026
             </span>
           </div>
         </div>
