@@ -1,8 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { useRef } from "react";
+import { useI18n } from "@/components/I18nProvider";
 import NotionPage from "@/components/NotionPage";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { getDateLocale } from "@/lib/i18n";
 import { getPostBySlugFn } from "@/server/notion";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -33,6 +35,7 @@ function BlogPostPending() {
 function BlogPost() {
   const { blocks, property } = Route.useLoaderData();
   const container = useRef<HTMLDivElement>(null);
+  const { locale, messages } = useI18n();
 
   useGSAP(
     () => {
@@ -54,7 +57,11 @@ function BlogPost() {
     { scope: container },
   );
 
-  const date = property.date ? format(new Date(property.date), "MMMM dd, yyyy") : "";
+  const date = property.date
+    ? format(new Date(property.date), messages.common.dateFormat, {
+        locale: getDateLocale(locale),
+      })
+    : "";
 
   return (
     <div ref={container} className="py-12 px-4 max-w-3xl mx-auto">
@@ -76,7 +83,7 @@ function BlogPost() {
         >
           <path d="m15 18-6-6 6-6" />
         </svg>
-        Back to Blog
+        {messages.blog.backToBlog}
       </Link>
 
       <header className="blog-header mb-12">

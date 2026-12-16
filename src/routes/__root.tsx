@@ -11,6 +11,7 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Analytics } from "@vercel/analytics/react";
 import { useEffect, useRef } from "react";
+import { I18nProvider } from "@/components/I18nProvider";
 import Layout from "@/components/Layout";
 import { ThemeProvider, themeInitScript } from "@/components/ThemeProvider";
 import appCss from "@/styles/app.css?url";
@@ -128,12 +129,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ThemeProvider>
-          <RouteProgressBar />
-          <div className="font-inter min-h-screen">
-            <Layout>{children}</Layout>
-          </div>
-          <Analytics />
-          {import.meta.env.DEV ? <TanStackRouterDevtools position="bottom-right" /> : null}
+          <I18nProvider>
+            <RouteProgressBar />
+            <div className="font-inter min-h-screen">
+              <Layout>{children}</Layout>
+            </div>
+            <Analytics />
+            {import.meta.env.DEV ? <TanStackRouterDevtools position="bottom-right" /> : null}
+          </I18nProvider>
         </ThemeProvider>
         <Scripts />
       </body>
